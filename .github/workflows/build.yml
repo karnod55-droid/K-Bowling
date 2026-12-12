@@ -22,6 +22,21 @@ jobs:
           mkdir -p project
           unzip -o *.zip -d project
 
+      - name: Prepare debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          cp "$HOME/.android/debug.keystore" project/debug.keystore 2>/dev/null || true
+          find project -maxdepth 3 -type d -name "app" -exec cp "$HOME/.android/debug.keystore" {}/debug.keystore \; 2>/dev/null || true
+
       - name: Build Debug APK
         run: |
           PROJECT_DIR=$(find project -maxdepth 3 -name "settings.gradle*" -exec dirname {} \; | head -n 1)
@@ -37,4 +52,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: K-Bowling-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
